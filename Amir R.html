@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی املایی کوشا و نوشا</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, sans-serif;
+    background: linear-gradient(135deg, #a1e8ff, #f8c8ff);
+    text-align: center;
+    color: #333;
+}
+
+.container {
+    max-width: 550px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 8px 20px #0002;
+}
+
+h1 {
+    color: #8437b5;
+    font-size: 27px;
+}
+
+.characters {
+    font-size: 65px;
+    margin: 10px;
+}
+
+.subtitle {
+    color: #666;
+}
+
+button {
+    border: none;
+    padding: 14px 22px;
+    margin: 8px;
+    border-radius: 15px;
+    font-size: 17px;
+    font-family: Tahoma;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.start {
+    background: #8e44ad;
+    color: white;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    background: #e8f4ff;
+    color: #333;
+    border: 2px solid #b5dfff;
+}
+
+.option:hover {
+    background: #c8e8ff;
+}
+
+#feedback {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px;
+    min-height: 30px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    font-size: 17px;
+    margin: 15px;
+    color: #7540a0;
+    font-weight: bold;
+}
+
+.progress {
+    height: 13px;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+#bar {
+    height: 100%;
+    width: 0%;
+    background: #35c879;
+    transition: 0.4s;
+}
+
+.hidden {
+    display: none;
+}
+
+#question {
+    font-size: 23px;
+    color: #6c3195;
+    margin: 25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+
+        <h1>🌟 بازی املایی کوشا و نوشا 🌟</h1>
+        <div class="characters">👦🏻 📚 👧🏻</div>
+        <p class="subtitle">با کوشا و نوشا املا تمرین کن و ستاره بگیر!</p>
+
+        <!-- صفحه شروع -->
+        <div id="startPage">
+            <h2>آماده‌ای؟</h2>
+            <p>در هر سؤال، کلمه‌ای را که املای صحیح دارد انتخاب کن.</p>
+            <button class="start" onclick="startGame()">شروع بازی 🚀</button>
+        </div>
+
+        <!-- صفحه بازی -->
+        <div id="gamePage" class="hidden">
+            <div class="info">
+                <span>⭐ امتیاز: <span id="score">0</span></span>
+                <span>📝 سؤال: <span id="number">1</span>/10</span>
+            </div>
+
+            <div class="progress">
+                <div id="bar"></div>
+            </div>
+
+            <h2 id="question">کدام کلمه درست است؟</h2>
+            <div id="options"></div>
+            <div id="feedback"></div>
+
+            <button id="next" class="start hidden" onclick="nextQuestion()">
+                سؤال بعدی ➡️
+            </button>
+        </div>
+
+        <!-- صفحه پایان -->
+        <div id="endPage" class="hidden">
+            <h2>🎉 آفرین قهرمان!</h2>
+            <div style="font-size:65px">🏆🌟</div>
+            <h2 id="finalScore"></h2>
+            <p id="message"></p>
+            <button class="start" onclick="startGame()">شروع دوباره 🔄</button>
+        </div>
+
+    </div>
+
+    <p style="color:#7540a0">ساخته شده برای تمرین املای کوشا و نوشا 💜</p>
+</div>
+
+<script>
+const questions = [
+    {
+        q: "کدام کلمه املای صحیح دارد؟",
+        options: ["مدرسه", "مدرثه", "مدرسح"],
+        answer: "مدرسه"
+    },
+    {
+        q: "کدام کلمه درست نوشته شده است؟",
+        options: ["دانش‌آموز", "دانشاموز", "دانش‌آموزز"],
+        answer: "دانش‌آموز"
+    },
+    {
+        q: "املای درست کدام است؟",
+        options: ["کتاب", "کتاپ", "گتاب"],
+        answer: "کتاب"
+    },
+    {
+        q: "کدام کلمه صحیح است؟",
+        options: ["دوست", "دوسث", "دوصد"],
+        answer: "دوست"
+    },
+    {
+        q: "کدام کلمه درست نوشته شده است؟",
+        options: ["آسمان", "آسمانن", "اسمان"],
+        answer: "آسمان"
+    },
+    {
+        q: "املای صحیح را انتخاب کن.",
+        options: ["خورشید", "خورشیت", "خورشیدد"],
+        answer: "خورشید"
+    },
+    {
+        q: "کدام کلمه صحیح است؟",
+        options: ["بهار", "بهارر", "بهالر"],
+        answer: "بهار"
+    },
+    {
+        q: "کدام کلمه درست است؟",
+        options: ["مهربان", "مهرربان", "مهربانن"],
+        answer: "مهربان"
+    },
+    {
+        q: "املای صحیح کدام است؟",
+        options: ["پرنده", "پرندح", "پرندد"],
+        answer: "پرنده"
+    },
+    {
+        q: "کدام کلمه درست نوشته شده است؟",
+        options: ["آموزش", "آموزص", "اموزش"],
+        answer: "آموزش"
+    }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function startGame() {
+    current = 0;
+    score = 0;
+
+    document.getElementById("startPage").classList.add("hidden");
+    document.getElementById("endPage").classList.add("hidden");
+    document.getElementById("gamePage").classList.remove("hidden");
+
+    showQuestion();
+}
+
+// تابع برای تصادفی کردن گزینه‌ها
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function showQuestion() {
+    answered = false;
+
+    const q = questions[current];
+
+    document.getElementById("number").innerText = current + 1;
+    document.getElementById("score").innerText = score;
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("next").classList.add("hidden");
+
+    // نوار پیشرفت
+    document.getElementById("bar").style.width = (current / questions.length * 100) + "%";
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    // گزینه‌ها را کپی و تصادفی می‌کنیم
+    const shuffledOptions = shuffle([...q.options]);
+
+    shuffledOptions.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(option, btn);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected, btn) {
+    if (answered) return;
+    answered = true;
+
+    const correct = questions[current].answer;
+
+    if (selected === correct) {
+        score += 10;
+        document.getElementById("feedback").innerText = "آفرین! پاسخ درست است ⭐👏";
+        document.getElementById("feedback").style.color = "green";
+        btn.style.background = "#a8f5bd";
+    } else {
+        document.getElementById("feedback").innerText = "اشکالی ندارد! پاسخ درست: " + correct;
+        document.getElementById("feedback").style.color = "red";
+        btn.style.background = "#ffb8b8";
+    }
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion() {
+    current++;
+
+    if (current < questions.length) {
+        showQuestion();
+    } else {
+        endGame();
+    }
+}
+
+function endGame() {
+    document.getElementById("gamePage").classList.add("hidden");
+    document.getElementById("endPage").classList.remove("hidden");
+
+    document.getElementById("bar").style.width = "100%";
+    document.getElementById("finalScore").innerText = "امتیاز شما: " + score + " از 100";
+
+    let message = "";
+    if (score >= 90) {
+        message = "عالی بود! تو قهرمان املایی هستی! 🏆";
+    } else if (score >= 60) {
+        message = "آفرین! خیلی خوب پیش رفتی! 🌟";
+    } else {
+        message = "تلاش خوبی بود! دوباره تمرین کن! 💪";
+    }
+
+    document.getElementById("message").innerText = message;
+}
+</script>
+
+</body>
+</html>
